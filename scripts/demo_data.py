@@ -3,7 +3,7 @@
 
 Запуск:
   python scripts/demo_data.py
-  python scripts/build.py --data data/demo.json
+  python scripts/build.py --data data/demo.json --campaigns data/campaigns_demo.json
   python -m http.server -d _site 8000
 """
 import datetime as dt
@@ -44,6 +44,38 @@ LETTERS = [
 ]
 VOLUME = {"1": 4, "3": 5, "17": 6, "7": 1, "18": 3}
 
+CAMPAIGN_SUBJECTS = [
+    ("Новые тарифы для бизнеса с 1 января", .26, .028, .003),
+    ("Дайджест Solar Staff: что изменилось в законодательстве", .19, .011, .005),
+    ("Вебинар: как платить самозанятым без рисков", .22, .034, .004),
+    ("Чек-лист: проверка исполнителя за 10 минут", .24, .041, .003),
+    ("Solar Staff на конференции HR Tech — встречаемся?", .17, .012, .004),
+    ("Важно: изменения в работе с нерезидентами", .31, .022, .002),
+    ("Итоги года и планы на 2027", .18, .009, .006),
+]
+
+
+def demo_campaigns(today):
+    """Выдуманные массовые рассылки (data/campaigns_demo.json)."""
+    rows = []
+    for i in range(30):
+        subj, or_, ctr, uns = CAMPAIGN_SUBJECTS[i % len(CAMPAIGN_SUBJECTS)]
+        day = today - dt.timedelta(days=1 + i * 6 + random.randint(0, 2))
+        sent = random.choice([1800, 2600, 4100, 6300, 9200])
+        deliv = int(sent * random.uniform(.95, .99))
+        k = random.uniform(.75, 1.25)
+        uo, uc = int(deliv * or_ * k), int(deliv * ctr * k)
+        rows.append({"id": str(9000 + i), "dt": f"{day.isoformat()} {random.randint(9, 17):02d}:{random.choice(['00', '30'])}",
+                     "name": f"Рассылка {day.strftime('%d.%m')}", "subject": subj,
+                     "sent": sent, "delivered": deliv, "bounced": sent - deliv, "opens": int(uo * 1.5), "u_opens": uo,
+                     "clicks": int(uc * 1.3), "u_clicks": uc, "unsubs": int(deliv * uns * random.uniform(.5, 1.8))})
+    rows.sort(key=lambda r: r["dt"])
+    out = ROOT / "data" / "campaigns_demo.json"
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                   "since": rows[0]["dt"][:10], "rows": rows}, f, ensure_ascii=False)
+    print(f"Демо-рассылки: {out} ({len(rows)} выпусков)")
+
 
 def main():
     today = dt.date.today()
@@ -75,6 +107,7 @@ def main():
         json.dump({"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                    "source": "demo", "rows": rows}, f, ensure_ascii=False)
     print(f"Демо-данные: {out} ({len(rows)} строк)")
+    demo_campaigns(today)
 
 
 if __name__ == "__main__":
