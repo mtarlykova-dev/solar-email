@@ -4,7 +4,7 @@
 Алерты считаются здесь (а не в браузере), чтобы их можно было вывести
 в сводку GitHub Actions и увидеть в истории коммитов.
 
-Запуск:  python scripts/build.py [--data путь/к/daily.json]
+Запуск:  python scripts/build.py [--data путь/к/daily.json] [--campaigns путь/к/campaigns.json]
 """
 import datetime as dt
 import json
@@ -15,7 +15,7 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import ALERTS_FILE, DATA_FILE, METRICS, ROOT, detect_lang, load_config  # noqa: E402
+from common import ALERTS_FILE, CAMPAIGNS_FILE, DATA_FILE, METRICS, ROOT, detect_lang, load_config  # noqa: E402
 
 ENC_ITER = 200_000
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -216,13 +216,78 @@ def compute_alerts(rows, meta, cfg, today):
     return alerts
 
 
+def build_campaigns(cfg, path):
+    """Массовые рассылки: по строке на выпуск + продукт и язык."""
+    c = cfg.get("campaigns", {})
+    out = {"rows": [], "generated_at": None, "since": None, "hidden": 0,
+           "min_sent": int(c.get("min_sent", 0)),
+           "thresholds": c.get("thresholds") or {"unsub": 0.008, "bounce": 0.03}}
+    payload = {"rows": []}
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            payload = json.load(f)
+    out["generated_at"], out["since"] = payload.get("generated_at"), payload.get("since")
+    manual = load_manual_campaigns()
+    rules = [(p, [m.lower() for m in ms]) for p, ms in (c.get("products") or {}).items()]
+    default = c.get("default_product") or cfg.get("default_product") or "Solar Staff"
+    excl = [(e.get("dt", "")[:16], (e.get("subject") or "").strip().lower()) for e in c.get("exclude", [])]
+    for r in payload.get("rows", []) + manual:
+        if not r.get("source") and any(r["dt"][:16] == d and r["subject"].lower().startswith(sub) for d, sub in excl):
+            continue
+        if r["sent"] < out["min_sent"] and not r.get("source"):
+            out["hidden"] += 1
+            continue
+        # Язык — по теме: название выпуска в Sendsay часто русское и у английских рассылок.
+        hay = f"{r['name']} {r['subject']}".lower()
+        r = dict(r, product=r.get("product") or next((p for p, ms in rules if any(m in hay for m in ms)), default),
+                 lang=detect_lang(r["subject"] or r["name"]), d=r["dt"][:10])
+        out["rows"].append(r)
+    out["rows"].sort(key=lambda r: (r["dt"], r["id"]))
+    return out
+
+
+def load_manual_campaigns():
+    """Рассылки, отправленные не через Sendsay (например, из amo), — цифры вносятся вручную.
+    Источник: секрет MANUAL_CAMPAIGNS (JSON-список) или локальный data/campaigns_manual.json.
+    В публичный репозиторий не попадают."""
+    raw = os.environ.get("MANUAL_CAMPAIGNS", "").strip()
+    local = ROOT / "data" / "campaigns_manual.json"
+    if not raw and local.exists():
+        raw = local.read_text(encoding="utf-8")
+    if not raw:
+        return []
+    try:
+        items = json.loads(raw)
+    except json.JSONDecodeError as e:
+        print(f"::warning::MANUAL_CAMPAIGNS: не JSON ({e}) — ручные рассылки пропущены")
+        return []
+    rows = []
+    for i, m in enumerate(items):
+        dt_ = str(m.get("dt", "")).strip()[:16]
+        if len(dt_) < 16:
+            print(f"::warning::MANUAL_CAMPAIGNS: у записи {i + 1} нет даты «ГГГГ-ММ-ДД ЧЧ:ММ» — пропущена")
+            continue
+        row = {"id": str(m.get("id") or f"manual-{i + 1}"), "dt": dt_, "name": (m.get("name") or "").strip(),
+               "subject": (m.get("subject") or "").strip(), "source": (m.get("source") or "вручную").strip()}
+        if m.get("product"):
+            row["product"] = m["product"]
+        for k in METRICS:
+            row[k] = int(m.get(k) or 0)
+        # Если сервис отдаёт только уникальные открытия/клики — общие считаем равными им.
+        row["opens"] = row["opens"] or row["u_opens"]
+        row["clicks"] = row["clicks"] or row["u_clicks"]
+        row["bounced"] = row["bounced"] or max(0, row["sent"] - row["delivered"])
+        rows.append(row)
+    return rows
+
+
 def write_summary(alerts, meta, rows, generated_at):
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
     # Сводка запуска в публичном репозитории видна всем — без цифр и названий писем, только количество.
     lines = [f"## Триггерные рассылки — данные на {generated_at}", "",
-             f"Алертов: {len(alerts)}. Подробности — в отчёте (по паролю)."]
+             f"Алертов: {len(alerts)}. Подробности — в отчёте."]
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -231,6 +296,9 @@ def main():
     data_path = DATA_FILE
     if "--data" in sys.argv:
         data_path = ROOT / sys.argv[sys.argv.index("--data") + 1]
+    camp_path = CAMPAIGNS_FILE
+    if "--campaigns" in sys.argv:
+        camp_path = ROOT / sys.argv[sys.argv.index("--campaigns") + 1]
     cfg = load_config()
     if data_path.exists():
         with open(data_path, encoding="utf-8") as f:
@@ -273,6 +341,7 @@ def main():
         "thresholds": {"unsub": cfg["alerts"]["unsub_rate_max"], "bounce": cfg["alerts"]["bounce_rate_max"]},
         "benchmarks": cfg.get("benchmarks"),
         "conversion": load_conversion(),
+        "campaigns": build_campaigns(cfg, camp_path),
         "rows": rows,
     }
     raw = json.dumps(report, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -299,7 +368,7 @@ def main():
                 f.write(f"### ⚠️ {msg}\n")
     else:
         with open(site / "report.json", "wb") as f:
-            f.write(raw)  # без шифрования — только для локальной проверки
+            f.write(raw)  # без пароля: данные открыты всем, у кого есть ссылка
     (site / ".nojekyll").touch()
 
     write_summary(alerts, meta, rows, payload.get("generated_at"))

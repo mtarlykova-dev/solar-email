@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Триггерные рассылки</title>
+<title>Email-рассылки · Solar Staff</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -187,7 +187,6 @@ a { color: var(--focus); }
 .kv dt { color: var(--ink-2); } .kv dd { margin: 0; text-align: right; font-weight: 500; }
 .leads { font-size: 12px; color: var(--ink-3); margin-top: 10px; line-height: 1.7; }
 .leads a { color: var(--focus); text-decoration: none; margin-right: 6px; }
-body.locked .wrap > :not(header):not(#lock) { display: none; }
 .lock { max-width: 420px; margin: 48px auto 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .lock h2 { margin-bottom: 6px; }
 .lock form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
@@ -200,16 +199,183 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
 [hidden] { display: none !important; }
 .foot { margin-top: 56px; color: var(--ink-3); font-size: 12px; max-width: 72ch; }
 .foot p { margin: 4px 0; }
+/* Массовые рассылки */
+th.sort { cursor: pointer; user-select: none; }
+th.sort:hover { color: var(--ink); }
+th.sort[aria-sort]::after { content: " ↓"; color: var(--ink-3); }
+th.sort[aria-sort="ascending"]::after { content: " ↑"; }
+td.camp { white-space: normal; text-align: left; min-width: 260px; max-width: 460px; }
+td.camp b { font-weight: 500; display: block; line-height: 1.35; }
+td.camp span, td .when { font-size: 12px; color: var(--ink-3); }
+td.warn { color: var(--bad); font-weight: 500; }
+#m-table th:nth-child(-n+2), #m-table td:nth-child(-n+2) { text-align: left; }
+.legend i.out { background: #fff !important; box-shadow: inset 0 0 0 1px var(--ink-3); }
+/* ===== Стиль Solar Staff (Figma «SS»): тёмный hero #242835, акцент #00CBFF, светлые секции #E9EBF2, скругления 20px ===== */
+:root, :root[data-theme="dark"] {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --band: #e9ebf2; --dark: #242835; --dark-2: #2e3342;
+  --ink: #272f3e; --ink-2: #424b5c; --ink-3: #7c8697; --ink-inv: #ffffff; --ink-inv-2: #afbac6;
+  --line: #dde1ea; --track: #e9ebf2;
+  --accent: #00cbff; --accent-d: #0096c7;
+  --f1: #b8eeff; --f2: #00cbff; --f3: #0b6f99;
+  --s1: #00cbff; --s2: #272f3e; --s3: #7b61ff; --s4: #ffa928;
+  --s5: #ff5c8a; --s6: #1fb16d; --s7: #8a94a6; --s8: #0b6f99;
+  --good: #149a5a; --bad: #e5484d; --focus: #0096c7;
+  --st-high: #e5484d; --st-med: #ff8a3d; --st-low: #ffc233;
+  --r: 20px;
+}
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 "Onest", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1280px; padding: 8px 40px 80px; }
+@media (max-width: 640px) { .wrap { padding: 4px 16px 60px; } }
+h2 { font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -1px; margin: 0 0 8px; color: var(--ink); }
+@media (max-width: 640px) { h2 { font-size: 24px; line-height: 28px; } }
+.sub { font-size: 14px; color: var(--ink-2); max-width: 900px; margin-bottom: 20px; }
+section { margin-top: 64px; }
+a { color: var(--accent-d); }
+
+/* Hero */
+.hero { background: var(--dark); color: var(--ink-inv); position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -180px; top: -220px; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,203,255,.22), rgba(0,203,255,0)); pointer-events: none; }
+.hero-in { max-width: 1280px; margin: 0 auto; padding: 20px 40px 44px; position: relative; z-index: 1; }
+@media (max-width: 640px) { .hero-in { padding: 16px 16px 32px; } }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.5px; }
+.logo { width: 28px; height: 28px; }
+.stamp { color: var(--ink-inv-2); font-size: 13px; text-align: right; }
+.hero h1 { font-size: 48px; line-height: 50px; font-weight: 500; letter-spacing: -2px; margin: 40px 0 10px; color: #fff; }
+.hero h1 span { color: var(--ink-inv-2); font-weight: 500; }
+@media (max-width: 640px) { .hero h1 { font-size: 32px; line-height: 36px; margin-top: 28px; } }
+.lead { color: var(--ink-inv-2); font-size: 16px; margin: 0; max-width: 640px; }
+
+/* Вкладки — кнопки-«пилюли», как «Регистрация» на сайте */
+.tabs { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 15px; font-weight: 500; padding: 10px 24px; border-radius: 999px; cursor: pointer;
+  background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.28); transition: background .15s, border-color .15s, color .15s; }
+.tabs button:hover { border-color: var(--accent); }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--dark); }
+
+/* Фильтры в hero */
+.filters { position: static; background: transparent; border: 0; padding: 0; margin-top: 24px; gap: 12px 24px; }
+.fgroup { color: var(--ink-inv-2); font-size: 13px; }
+.seg { background: rgba(255,255,255,.07); border-radius: 999px; padding: 3px; }
+.seg button { color: var(--ink-inv-2); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--dark); box-shadow: none; font-weight: 600; }
+.seg.light { background: var(--band); }
+.seg.light button { color: var(--ink-2); }
+.seg.light button[aria-pressed="true"] { background: var(--dark); color: #fff; }
+.hero select { background: var(--dark-2); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 6px 12px; }
+
+/* KPI — как «92 000+ исполнителей» на лендинге */
+.hero .kpis { margin-top: 36px; gap: 0; }
+.hero .kpi { padding: 0 20px 0 0; }
+.hero .kpi + .kpi { border-left: 1px solid rgba(255,255,255,.1); padding-left: 20px; }
+.hero .kpi .v { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -1.5px; color: #fff; order: -1; }
+.hero .kpi .l { color: var(--ink-inv-2); font-size: 14px; margin-top: 4px; }
+.hero .kpi { display: flex; flex-direction: column; }
+.hero .kpi .d { color: var(--ink-inv-2); font-size: 12px; margin-top: 2px; }
+.hero .kpi .d.up { color: #3ee08f; } .hero .kpi .d.down { color: #ff7b7f; }
+@media (max-width: 900px) { .hero .kpi .v { font-size: 30px; line-height: 34px; } .hero .kpis { row-gap: 24px; }
+  .hero .kpi:nth-child(4) { border-left: 0; padding-left: 0; } }
+@media (max-width: 520px) { .hero .kpi:nth-child(odd) { border-left: 0; padding-left: 0; } .hero .kpi:nth-child(4) { border-left: 1px solid rgba(255,255,255,.1); padding-left: 20px; } }
+.mnote { color: var(--ink-inv-2); font-size: 12px; margin: 18px 0 0; }
+
+/* Алерты — карточки с цветной меткой */
+.alerts { margin-top: 40px; }
+.alerts h2 { margin-bottom: 16px; }
+.alert { grid-template-columns: 170px 1fr; border: 0; background: var(--band); border-radius: 16px; padding: 14px 20px; margin-bottom: 8px; }
+.alert:first-of-type { border-top: 0; }
+.alert .lvl { font-weight: 500; color: var(--ink); }
+.alerts-ok { margin-top: 40px; background: var(--band); border-radius: 16px; padding: 16px 20px; }
+.alerts-ok i { background: var(--good); }
+.more { color: var(--accent-d); font-weight: 500; }
+
+/* Светлая полоса на всю ширину, как секции лендинга */
+section.band { position: relative; padding: 56px 0 60px; }
+section.band::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); background: var(--band); z-index: -1; }
+#tab-trig, #tab-mass { position: relative; isolation: isolate; }
+.legend { color: var(--ink-2); }
+
+/* Цепочки: сценарий — белая карточка, письма — нумерованные шаги */
+.scenario { background: var(--surface); border-radius: var(--r); padding: 22px 24px 18px; margin-top: 16px; }
+.sc-head { border-bottom: 0; padding-bottom: 4px; }
+.sc-head h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.5px; }
+.sc-head h3 i { width: 12px; height: 12px; }
+.tag { background: var(--band); border-radius: 999px; padding: 2px 10px; color: var(--ink-2); }
+.letter { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px !important; margin-right: 10px; flex: 1 0 220px; }
+.letter + .letter { border-left: 1px solid var(--line); }
+.letter:hover { border-color: var(--accent); }
+.letter .n { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); }
+.letter .n::before { content: attr(data-step); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--dark); font-weight: 600; font-size: 13px; }
+.funnel .bar, .funnel .bar b { border-radius: 999px; }
+.funnel .bar { height: 7px; }
+.bmline { border-top: 1px dashed var(--line); padding-top: 8px; }
+.chain { gap: 0; padding-bottom: 6px; }
+
+/* Таблицы и графики */
+.card { background: var(--surface); border-radius: var(--r); padding: 8px 16px; }
+table { font-size: 14px; }
+th { color: var(--ink-3); font-weight: 500; }
+td .mini, td .mini b { border-radius: 999px; }
+td .mini b { background: var(--accent); }
+tr.grp td { color: var(--ink); }
+.tip { border-radius: 12px; border: 0; background: var(--dark); color: #fff; box-shadow: 0 12px 32px rgba(36,40,53,.25); }
+.tip .r span { color: var(--ink-inv-2); }
+.tip .note { color: var(--ink-inv-2) !important; }
+summary { color: var(--accent-d); font-weight: 500; }
+
+/* Возврат лидов */
+.conv-sc { background: var(--band); border-radius: var(--r); border-top: 0; padding: 22px 24px; margin-top: 12px; }
+.conv-big { font-size: 34px; font-weight: 500; letter-spacing: -1px; }
+.cmp .bar, .cmp .bar b { border-radius: 999px; }
+
+/* Пароль */
+.lock { border: 0; background: var(--band); border-radius: var(--r); margin-top: 48px; }
+.lock input[type=password] { background: #fff; border-radius: 999px; padding: 12px 18px; }
+.lock button[type=submit] { background: var(--accent); color: var(--dark); border-radius: 999px; padding: 12px 18px; }
+body.locked .wrap > :not(#lock) { display: none; }
+body.locked .hero .tabs, body.locked .hero .filters, body.locked .hero .kpis { display: none; }
+
+.foot { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); }
+.brand { white-space: nowrap; }
+@media (max-width: 640px) {
+  .alert { grid-template-columns: 1fr; padding: 12px 16px; } .alert .lvl { grid-row: auto; }
+  .stamp { font-size: 12px; }
+  .filters .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .fgroup { flex-wrap: wrap; max-width: 100%; }
+  .scenario { padding: 18px 14px 14px; }
+  .sc-tot { margin-left: 0; width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body class="locked">
-<div class="wrap">
-  <header class="top">
-    <h1>Триггерные рассылки <span>Solar Staff</span></h1>
-    <div class="stamp" id="stamp">Загрузка данных…</div>
-  </header>
+<header class="hero">
+  <div class="hero-in">
+    <div class="topbar">
+      <div class="brand"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="#00CBFF"/><g stroke="#00CBFF" stroke-width="2.2" stroke-linecap="round"><path d="M14 2.5v3M14 22.5v3M2.5 14h3M22.5 14h3M5.9 5.9l2.1 2.1M20 20l2.1 2.1M5.9 22.1L8 20M20 8l2.1-2.1"/></g></svg>Solar Staff</div>
+      <div class="stamp" id="stamp">Загрузка данных…</div>
+    </div>
+    <h1>Email-рассылки</h1>
+    <p class="lead" id="lead">Триггерные цепочки и массовые рассылки Sendsay: доставки, открытия, клики, отписки и алерты.</p>
+    <nav class="tabs" role="tablist" aria-label="Тип рассылок">
+      <button type="button" role="tab" id="tab-btn-trig" aria-controls="tab-trig" data-tab="trig">Триггерные</button>
+      <button type="button" role="tab" id="tab-btn-mass" aria-controls="tab-mass" data-tab="mass">Массовые</button>
+    </nav>
+    <div class="filters" role="group" aria-label="Фильтры">
+      <div class="fgroup" id="fg-product">Продукт <div class="seg" data-f="product"></div></div>
+      <div class="fgroup" id="fg-lang">Язык <div class="seg" data-f="lang"></div></div>
+      <div class="fgroup">Период <div class="seg" data-f="period"></div></div>
+      <div class="fgroup" id="fg-sc"><label for="sc-select">Сценарий</label> <select id="sc-select"></select></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="kpis" id="m-kpis" hidden></div>
+    <p class="mnote" id="m-note" hidden></p>
+  </div>
+</header>
 
+<div class="wrap">
   <section class="lock" id="lock" hidden>
     <h2>Отчёт защищён паролем</h2>
     <p class="sub">Введите пароль, который вам передали. Данные расшифровываются только в вашем браузере.</p>
@@ -222,56 +388,77 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     </form>
   </section>
 
-  <div class="filters" role="group" aria-label="Фильтры">
-    <div class="fgroup" id="fg-product">Продукт <div class="seg" data-f="product"></div></div>
-    <div class="fgroup" id="fg-lang">Язык <div class="seg" data-f="lang"></div></div>
-    <div class="fgroup">Период <div class="seg" data-f="period"></div></div>
-    <div class="fgroup"><label for="sc-select">Сценарий</label> <select id="sc-select"></select></div>
+  <div id="tab-trig" role="tabpanel" aria-labelledby="tab-btn-trig">
+    <div id="alerts"></div>
+
+    <section class="band">
+      <h2>Цепочки по письмам</h2>
+      <p class="sub">Письма в порядке цепочки. Полосы показывают, какая доля отправленных писем доставлена, открыта и дала клик. Метрики считаются от доставленных, открытия и клики уникальные. ▲ и ▼ — лучше или хуже ориентира: для первого письма цепочки это welcome-письма, для остальных — триггерные письма. OR не сравниваем: открытия завышены из-за Apple Mail Privacy Protection.</p>
+      <div class="legend">
+        <span><i class="out"></i>Отправлено</span>
+        <span><i style="background:var(--f1)"></i>Доставлено</span>
+        <span><i style="background:var(--f2)"></i>Открыли</span>
+        <span><i style="background:var(--f3)"></i>Кликнули</span>
+      </div>
+      <div id="chains"></div>
+    </section>
+
+    <section>
+      <div class="chart-head">
+        <div>
+          <h2>Динамика по неделям</h2>
+          <p class="sub" id="trend-sub">Последние 26 недель, неделя с понедельника.</p>
+        </div>
+        <div class="seg light" data-f="metric"></div>
+      </div>
+      <div class="legend" id="trend-legend"></div>
+      <div class="chart-box" id="trend"><div class="tip" id="tip"></div></div>
+      <details><summary>Показать таблицей</summary><div class="tbl-wrap" id="trend-table"></div></details>
+    </section>
+
+    <section id="matrix-sec">
+      <h2>Сравнение ru и en</h2>
+      <p class="sub">Сравнение за выбранный период по всем сценариям продукта.</p>
+      <div class="tbl-wrap" id="matrix"></div>
+    </section>
+
+    <section id="conv-sec" hidden>
+      <h2>Влияние на возврат лидов</h2>
+      <p class="sub" id="conv-sub"></p>
+      <div class="conv" id="conv"></div>
+    </section>
   </div>
 
-  <div id="alerts"></div>
-  <div class="kpis" id="kpis"></div>
-
-  <section>
-    <h2>Цепочки по письмам</h2>
-    <p class="sub">Письма в порядке цепочки. Полосы показывают, какая доля отправленных писем доставлена, открыта и дала клик. Метрики считаются от доставленных, открытия и клики уникальные. ▲ и ▼ — лучше или хуже ориентира: для первого письма цепочки это welcome-письма, для остальных — триггерные письма. OR не сравниваем: открытия завышены из-за Apple Mail Privacy Protection.</p>
-    <div class="legend">
-      <span><i style="background:var(--track)"></i>Отправлено</span>
-      <span><i style="background:var(--f1)"></i>Доставлено</span>
-      <span><i style="background:var(--f2)"></i>Открыли</span>
-      <span><i style="background:var(--f3)"></i>Кликнули</span>
-    </div>
-    <div id="chains"></div>
-  </section>
-
-  <section>
-    <div class="chart-head">
-      <div>
-        <h2>Динамика по неделям</h2>
-        <p class="sub" id="trend-sub">Последние 26 недель, неделя с понедельника.</p>
+  <div id="tab-mass" role="tabpanel" aria-labelledby="tab-btn-mass" hidden>
+    <section>
+      <div class="chart-head">
+        <div>
+          <h2>Рассылки по датам</h2>
+          <p class="sub" id="m-chart-sub">Каждый столбец — одна рассылка.</p>
+        </div>
+        <div class="seg light" data-f="mmetric"></div>
       </div>
-      <div class="seg" data-f="metric"></div>
-    </div>
-    <div class="legend" id="trend-legend"></div>
-    <div class="chart-box" id="trend"><div class="tip" id="tip"></div></div>
-    <details><summary>Показать таблицей</summary><div class="tbl-wrap" id="trend-table"></div></details>
-  </section>
+      <div class="legend" id="m-legend"></div>
+      <div class="chart-box" id="m-chart"><div class="tip" id="m-tip"></div></div>
+    </section>
 
-  <section id="matrix-sec">
-    <h2>Сравнение ru и en</h2>
-    <p class="sub">Сравнение за выбранный период по всем сценариям продукта.</p>
-    <div class="tbl-wrap" id="matrix"></div>
-  </section>
+    <section class="band">
+      <h2>Все рассылки за период</h2>
+      <p class="sub">Метрики считаются так же, как у триггеров: от доставленных, открытия и клики уникальные. Нажмите на заголовок колонки, чтобы отсортировать. Красным — отписки выше порога для массовых рассылок (<span id="m-thr"></span>).</p>
+      <div class="card tbl-wrap" id="m-table"></div>
+    </section>
 
-  <section id="conv-sec" hidden>
-    <h2>Влияние на возврат лидов</h2>
-    <p class="sub" id="conv-sub"></p>
-    <div class="conv" id="conv"></div>
-  </section>
+    <section>
+      <h2>Массовые и триггерные</h2>
+      <p class="sub">За тот же период. Триггеры обычно выше по CTR: письмо приходит в ответ на действие человека.</p>
+      <div class="tbl-wrap" id="m-compare"></div>
+    </section>
+  </div>
 
   <div class="foot">
     <p>OR — уникальные открытия / доставлено. CTR — уникальные клики / доставлено. CTOR — уникальные клики / уникальные открытия. Отписки — от доставленных, ошибки — от отправленных.</p>
-    <p>Открытия и клики за последние 2–3 дня ещё набираются, поэтому последняя неделя обычно ниже реальных значений.</p>
+    <p>Открытия и клики за последние 2–3 дня ещё набираются, поэтому последние дни обычно ниже реальных значений.</p>
+    <p>Массовые рассылки — выпуски Sendsay, отправленные не из сценария. Их открытия и клики пересчитываются за всё время при каждом обновлении.</p>
     <p><button class="logout" id="logout" type="button" hidden>Выйти и забыть пароль на этом устройстве</button></p>
     <p>Данные обновляются автоматически из Sendsay через GitHub Actions. Только агрегаты по письмам, без адресов.</p>
   </div>
@@ -288,7 +475,8 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     ctor: { label: "CTOR", fmt: v => fmtPct(v) },
     unsub:{ label: "Отписки", fmt: v => fmtPct(v, 2) },
   };
-  const state = { product: "all", lang: "all", period: "30", scenario: "all", metric: "or" };
+  const state = { product: "all", lang: "all", period: "30", scenario: "all", metric: "or", mmetric: "ctr", msort: ["d", -1],
+                  tab: location.hash === "#mass" ? "mass" : "trig" };
   let R = null, colorOf = {};
 
   const nf = new Intl.NumberFormat("ru-RU");
@@ -350,6 +538,7 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     document.body.classList.toggle("one-lang", !multiLang);
     seg("period", [["7", "7 дней"], ["30", "30 дней"], ["90", "90 дней"], ["all", "Всё время"]]);
     seg("metric", Object.entries(METRICS).map(([k, m]) => [k, m.label]));
+    seg("mmetric", Object.entries(MMETRICS).map(([k, m]) => [k, m.label]));
     const sel = document.getElementById("sc-select");
     sel.innerHTML = `<option value="all">Все сценарии</option>` +
       scenarioOrder().map(s => `<option value="${esc(s)}">${esc(R.scenarios[s].name)}</option>`).join("");
@@ -399,8 +588,9 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
         const isCount = k === "sent";
         const diff = isCount ? (old[k] ? v / old[k] - 1 : null) : v - old[k];
         if (diff != null) {
-          const txt = isCount ? `${diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(0)}%` : `${diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(k === "ctr" || k === "unsub" ? 2 : 1).replace(".", ",")} п.п.`;
-          const cls = Math.abs(diff) < 1e-9 || isCount ? "" : (diff * good > 0 ? "up" : "down");
+          const dp = k === "ctr" || k === "unsub" ? 2 : 1, zero = isCount ? Math.round(diff * 100) === 0 : Math.abs(diff * 100) < 0.5 * Math.pow(10, -dp);
+          const txt = isCount ? `${zero ? "±" : diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(0)}%` : `${zero ? "±" : diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(k === "ctr" || k === "unsub" ? 2 : 1).replace(".", ",")} п.п.`;
+          const cls = zero || isCount ? "" : (diff * good > 0 ? "up" : "down");
           d = `<div class="d ${cls}">${txt} к прошлым ${state.period} дн.</div>`;
         }
       }
@@ -451,7 +641,7 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
             return `${mark}${fmtPct(v, d)}`;
           };
           html += `<div class="letter" title="${esc(l.name)}">
-            <div class="n">Письмо ${l.step}${l.guess ? " · порядок не задан" : ""}</div>
+            <div class="n" data-step="${l.step}">письмо${l.guess ? " · порядок не задан" : ""}</div>
             <div class="subj">${esc(l.subject)}</div>
             <div class="funnel" aria-hidden="true">
               <div class="bar" style="width:${w(l.t.sent)}"><b style="width:${l.t.sent ? (l.t.delivered / l.t.sent * 100) : 0}%;background:var(--f1)"></b></div>
@@ -660,7 +850,186 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     document.getElementById("conv").innerHTML = html || `<p class="empty">Для выбранного сценария данных о возвратах нет.</p>`;
   }
 
-  function render() { renderAlerts(); renderKpis(); renderChains(); renderTrend(); renderMatrix(); renderConversion(); }
+  // ---------- Массовые рассылки ----------
+  const MMETRICS = {
+    sent:  { label: "Получатели", fmt: v => fmtInt(v) },
+    or:    { label: "OR",   fmt: v => fmtPct(v) },
+    ctr:   { label: "CTR",  fmt: v => fmtPct(v, 2) },
+    ctor:  { label: "CTOR", fmt: v => fmtPct(v) },
+    unsub: { label: "Отписки", fmt: v => fmtPct(v, 2) },
+  };
+  const PROD_COLOR = { "Solar Staff": "--s1" };
+  const prodColor = p => PROD_COLOR[p] || "--s7";
+  const MC = () => R.campaigns || { rows: [] };
+  const mFilter = r => (state.product === "all" || r.product === state.product) && (state.lang === "all" || r.lang === state.lang);
+  function mBounds() {
+    // Рассылку видно в день отправки, поэтому период заканчивается сегодня (у триггеров — вчера).
+    const end = R.today, rows = MC().rows;
+    if (state.period === "all") return [rows.length ? rows[0].d : end, end, null];
+    const n = +state.period, start = addDays(end, -(n - 1));
+    return [start, end, [addDays(start, -n), addDays(start, -1)]];
+  }
+  const fmtDT = s => new Date(s.replace(" ", "T") + ":00+03:00").toLocaleString("ru-RU", Object.assign({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" },
+    s.slice(0, 4) === R.today.slice(0, 4) ? {} : { year: "numeric" }));
+
+  function renderMass() {
+    const C = MC(), [s, e, prev] = mBounds();
+    const all = C.rows.filter(mFilter);
+    const rows = all.filter(r => r.d >= s && r.d <= e);
+    const ids = ["m-kpis", "m-legend", "m-table", "m-compare"];
+    const chart = $("m-chart"); chart.querySelectorAll("svg, .empty").forEach(n => n.remove());
+    $("m-thr").textContent = `больше ${fmtPct(C.thresholds.unsub, 1)}`;
+    if (!C.rows.length) {
+      ids.forEach(id => $(id).innerHTML = "");
+      $("m-note").textContent = "";
+      chart.insertAdjacentHTML("afterbegin", `<p class="empty">Данных о массовых рассылках пока нет. Они появятся после следующего обновления отчёта (GitHub Actions → «Обновить отчёт»).</p>`);
+      return;
+    }
+
+    // KPI
+    const cur = rates(sum(rows)), old = prev ? rates(sum(all.filter(r => r.d >= prev[0] && r.d <= prev[1]))) : null;
+    const oldN = prev ? all.filter(r => r.d >= prev[0] && r.d <= prev[1]).length : null;
+    const items = [
+      ["Рассылок", rows.length, v => fmtInt(v), oldN, "n"],
+      ["Получателей", cur.sent, v => fmtInt(v), old && old.sent, "n"],
+      ["OR", cur.or, v => fmtPct(v), old && old.or, 1],
+      ["CTR", cur.ctr, v => fmtPct(v, 2), old && old.ctr, 1],
+      ["CTOR", cur.ctor, v => fmtPct(v), old && old.ctor, 1],
+      ["Отписки", cur.unsub, v => fmtPct(v, 2), old && old.unsub, -1],
+    ];
+    $("m-kpis").innerHTML = items.map(([l, v, f, o, good]) => {
+      let d = `<div class="d">${prev ? "нет рассылок для сравнения" : `${fmtDate(s)} — ${fmtDate(e)}`}</div>`;
+      if (prev && o != null && v != null && (good !== "n" || o)) {
+        const diff = good === "n" ? v / o - 1 : v - o;
+        const dp = l === "OR" || l === "CTOR" ? 1 : 2, zero = good !== "n" && Math.abs(diff * 100) < 0.5 * Math.pow(10, -dp);
+        const txt = good === "n" ? `${diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(0)}%`
+          : `${zero ? "±" : diff >= 0 ? "+" : "−"}${Math.abs(diff * 100).toFixed(l === "OR" || l === "CTOR" ? 1 : 2).replace(".", ",")} п.п.`;
+        const cls = good === "n" || zero ? "" : (diff * good > 0 ? "up" : "down");
+        d = `<div class="d ${cls}">${txt} к прошлым ${state.period} дн.</div>`;
+      }
+      return `<div class="kpi"><div class="l">${l}</div><div class="v">${f(v)}</div>${d}</div>`;
+    }).join("");
+    const fresh = rows.filter(r => r.d > addDays(R.today, -3)).length;
+    $("m-note").textContent = (fresh ? `${fresh} ${fresh === 1 ? "рассылка отправлена" : "рассылки отправлены"} за последние 3 дня — открытия и клики по ним ещё набираются. ` : "") +
+      (C.hidden ? `Выпуски меньше ${C.min_sent} получателей (тесты, отправки на себя) не показываются: таких ${C.hidden}.` : "");
+
+    // График: столбец на рассылку
+    const m = state.mmetric;
+    const prods = [...new Set(rows.map(r => r.product))].sort();
+    $("m-legend").innerHTML = prods.map(p => `<span><i style="background:var(${prodColor(p)})"></i>${esc(p)}</span>`).join("") +
+      (m !== "sent" && rows.length ? `<span><i style="background:var(--ink-3);height:2px"></i>Среднее за период</span>` : "");
+    $("m-chart-sub").textContent = `${MMETRICS[m].label}: каждый столбец — одна рассылка, по дате отправки.`;
+    const tip = $("m-tip");
+    if (!rows.length) {
+      chart.insertAdjacentHTML("afterbegin", `<p class="empty">За выбранный период массовых рассылок нет. Выберите период длиннее.</p>`);
+    } else {
+      const W = Math.max(320, chart.clientWidth), H = 280, ml = 52, mr = 16, mt = 12, mb = 30;
+      const t0 = Date.parse(s + "T00:00:00Z"), t1 = Date.parse(e + "T23:59:59Z");
+      const tx = r => Date.parse(r.dt.replace(" ", "T") + ":00Z");
+      const pw = W - ml - mr, x = r => ml + pw * (tx(r) - t0) / (t1 - t0);
+      const vals = rows.map(r => rates(r)[m]);
+      let ymax = Math.max(...vals.filter(v => v != null), m === "sent" ? 1 : 0.001);
+      const ticks = niceTicks(ymax); ymax = ticks[ticks.length - 1];
+      const y = v => mt + (H - mt - mb) * (1 - v / ymax);
+      const bw = Math.max(3, Math.min(16, pw / rows.length * 0.6));
+      const fmtTick = v => m === "sent" ? (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0).replace(".", ",") + "K" : String(v)) : (v * 100).toFixed(ymax < 0.05 ? 1 : 0).replace(".", ",") + "%";
+      const grid = css("--line"), ink3 = css("--ink-3");
+      let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(MMETRICS[m].label)} по рассылкам">`;
+      for (const t of ticks) svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}" stroke="${grid}"/><text x="${ml - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="${ink3}">${fmtTick(t)}</text>`;
+      const nl = W < 600 ? 3 : 6;
+      for (let i = 0; i <= nl; i++) {
+        const t = t0 + (t1 - t0) * i / nl, lx = ml + pw * i / nl;
+        svg += `<text x="${lx}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === nl ? "end" : "middle"}" font-size="11" fill="${ink3}">${fmtDate(new Date(t).toISOString().slice(0, 10))}</text>`;
+      }
+      rows.forEach((r, i) => {
+        const v = vals[i]; if (v == null) return;
+        const cx = x(r), top = y(v);
+        svg += `<rect data-i="${i}" x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, H - mb - top).toFixed(1)}" rx="${Math.min(3, bw / 2)}" fill="var(${prodColor(r.product)})"/>`;
+      });
+      if (m !== "sent") { const av = cur[m]; if (av != null) svg += `<line x1="${ml}" x2="${W - mr}" y1="${y(av)}" y2="${y(av)}" stroke="${ink3}" stroke-dasharray="4 4"/>`; }
+      svg += `<rect x="${ml}" y="${mt}" width="${pw}" height="${H - mt - mb}" fill="transparent" id="m-hit"/></svg>`;
+      chart.insertAdjacentHTML("afterbegin", svg);
+      const hit = chart.querySelector("#m-hit"), bars = [...chart.querySelectorAll("rect[data-i]")];
+      hit.addEventListener("pointermove", ev => {
+        const px = ev.clientX - hit.getBoundingClientRect().left + ml;
+        let bi = 0, bd = Infinity; rows.forEach((r, i) => { const dd = Math.abs(x(r) - px); if (dd < bd) { bd = dd; bi = i; } });
+        const r = rows[bi], rr = rates(r);
+        bars.forEach(b => b.style.opacity = +b.dataset.i === bi ? 1 : .45);
+        tip.innerHTML = `<div class="t">${esc(r.subject || r.name)}</div><div class="note" style="margin:0 0 4px">${fmtDT(r.dt)} · ${esc(r.product)}${r.source ? ` · ${esc(r.source)}, вручную` : ""}</div>` +
+          [["Получатели", fmtInt(r.sent)], ["OR", fmtPct(rr.or)], ["CTR", fmtPct(rr.ctr, 2)], ["CTOR", fmtPct(rr.ctor)], ["Отписки", fmtPct(rr.unsub, 2)]]
+            .map(([a, b]) => `<div class="r"><span>${a}</span><b>${b}</b></div>`).join("");
+        tip.style.display = "block"; tip.style.maxWidth = "260px";
+        const tw = tip.offsetWidth, cx = x(r);
+        tip.style.left = (cx + 14 + tw > W ? Math.max(0, cx - tw - 14) : cx + 14) + "px"; tip.style.top = mt + "px";
+      });
+      hit.addEventListener("pointerleave", () => { tip.style.display = "none"; bars.forEach(b => b.style.opacity = 1); });
+    }
+
+    // Таблица
+    const thr = C.thresholds;
+    const cols = [
+      ["d", "Дата", r => r.dt], ["subject", "Тема и выпуск", r => (r.subject || r.name).toLowerCase()], ["product", "Продукт", r => r.product], ["lang", "Язык", r => r.lang],
+      ["sent", "Отправлено", r => r.sent], ["deliv", "Доставлено", r => rates(r).deliv], ["or", "OR", r => rates(r).or],
+      ["ctr", "CTR", r => rates(r).ctr], ["ctor", "CTOR", r => rates(r).ctor], ["unsub", "Отписки", r => rates(r).unsub],
+    ];
+    const multi = k => new Set(C.rows.map(r => r[k])).size > 1;
+    const shown = cols.filter(([k]) => (k !== "product" || multi("product")) && (k !== "lang" || multi("lang")));
+    const [sk, sd] = state.msort, getter = cols.find(c => c[0] === sk)[2];
+    const sorted = [...rows].sort((a, b) => { const va = getter(a), vb = getter(b); return (va == null) - (vb == null) || (va < vb ? -1 : va > vb ? 1 : 0) * sd; });
+    const mxCtr = Math.max(...rows.map(r => rates(r).ctr || 0), 1e-9);
+    $("m-table").innerHTML = !rows.length ? "" : `<table><thead><tr>${shown.map(([k, l]) => `<th class="sort" data-k="${k}"${k === sk ? ` aria-sort="${sd > 0 ? "ascending" : "descending"}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+      sorted.map(r => {
+        const rr = rates(r), fresh = r.d > addDays(R.today, -3);
+        const sub = r.source ? `<span>${r.name ? `${esc(r.name)} · ${esc(r.source)}` : `${esc(r.source)} · внесено вручную`}</span>`
+          : r.name && r.name !== r.subject ? `<span>${esc(r.name)}</span>` : "";
+        return `<tr><td>${fmtDT(r.dt)}${fresh ? `<div class="when">набирается</div>` : ""}</td><td class="camp"><b>${esc(r.subject || r.name)}</b>${sub}</td>${shown.some(c => c[0] === "product") ? `<td>${esc(r.product)}</td>` : ""}${shown.some(c => c[0] === "lang") ? `<td>${esc(r.lang)}</td>` : ""}` +
+          `<td>${fmtInt(r.sent)}</td><td>${fmtPct(rr.deliv)}</td><td>${fmtPct(rr.or)}</td>` +
+          `<td><span class="cell">${fmtPct(rr.ctr, 2)}<span class="mini"><b style="width:${((rr.ctr || 0) / mxCtr * 100).toFixed(1)}%"></b></span></span></td>` +
+          `<td>${fmtPct(rr.ctor)}</td><td class="${rr.unsub > thr.unsub ? "warn" : ""}">${fmtPct(rr.unsub, 2)}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+    $("m-table").querySelectorAll("th.sort").forEach(th => th.onclick = () => {
+      const k = th.dataset.k;
+      state.msort = [k, state.msort[0] === k ? -state.msort[1] : (k === "subject" || k === "product" || k === "lang" ? 1 : -1)];
+      renderMass();
+    });
+
+    // Сравнение с триггерами
+    const trig = rates(sum(R.rows.filter(r => r.d >= s && r.d <= e && (state.product === "all" || R.scenarios[r.seq].product === state.product) && (state.lang === "all" || r.lang === state.lang))));
+    const ccols = [["or", "OR", 1], ["ctr", "CTR", 2], ["ctor", "CTOR", 1], ["unsub", "Отписки", 2]];
+    const line = (l, r, cls = "") => `<tr class="${cls}"><td>${l}</td><td>${r.sent != null ? fmtInt(r.sent) : "—"}</td>${ccols.map(([k, , d]) => `<td>${r[k] != null ? fmtPct(r[k], d) : "—"}</td>`).join("")}</tr>`;
+    const B = R.benchmarks && R.benchmarks.industry;
+    $("m-compare").innerHTML = `<table><thead><tr><th></th><th>Отправлено</th>${ccols.map(c => `<th>${c[1]}</th>`).join("")}</tr></thead><tbody>` +
+      line("Массовые рассылки", cur, "grp") + line("Триггерные цепочки", trig) +
+      (B ? line(`Ориентир: ${esc(B.label)}`, Object.assign({ sent: null }, B), "bmrow") : "") + `</tbody></table>` +
+      (B ? `<p class="sub" style="margin-top:8px">Ориентир: <a href="${esc(R.benchmarks.source_url)}" target="_blank" rel="noopener">${esc(R.benchmarks.source)}</a>.</p>` : "");
+  }
+
+  // ---------- Вкладки ----------
+  function setTab(t) {
+    state.tab = t;
+    document.querySelectorAll(".tabs [role=tab]").forEach(b => { b.setAttribute("aria-selected", b.dataset.tab === t); b.tabIndex = b.dataset.tab === t ? 0 : -1; });
+    $("tab-trig").hidden = t !== "trig"; $("tab-mass").hidden = t !== "mass";
+    $("kpis").hidden = t !== "trig"; $("m-kpis").hidden = t !== "mass"; $("m-note").hidden = t !== "mass";
+    $("fg-sc").hidden = t !== "trig";
+    $("lead").textContent = t === "mass"
+      ? "Массовые рассылки Sendsay — выпуски, отправленные не из сценария: охват, открытия, клики и отписки по каждой рассылке."
+      : "Триггерные цепочки Sendsay: воронка по каждому письму, динамика по неделям, алерты и влияние на возврат лидов.";
+    if (location.hash !== "#" + t) history.replaceState(null, "", t === "trig" ? location.pathname + location.search : "#mass");
+    render();
+  }
+  function setupTabs() {
+    const tl = document.querySelector(".tabs");
+    tl.onclick = e => { const b = e.target.closest("[role=tab]"); if (b) setTab(b.dataset.tab); };
+    tl.onkeydown = e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const t = state.tab === "trig" ? "mass" : "trig"; setTab(t); $("tab-btn-" + t).focus();
+    };
+  }
+
+  function render() {
+    if (state.tab === "mass") return renderMass();
+    renderAlerts(); renderKpis(); renderChains(); renderTrend(); renderMatrix(); renderConversion();
+  }
 
   const PW_KEY = "solar-email-report-pw";
   const $ = id => document.getElementById(id);
@@ -704,12 +1073,13 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
         }
         return showLock(enc);
       }
-      // без шифрования — только для локальной проверки
+      // без пароля: открытые данные
       const p = await fetch("report.json", { cache: "no-store" });
       if (p.status === 404) {
-        $("stamp").textContent = "Отчёт закрыт паролем";
+        $("stamp").textContent = "Данные ещё не опубликованы";
         $("lock").hidden = false; $("lockForm").hidden = true;
-        $("lock").querySelector(".sub").textContent = "Данные ещё не опубликованы: администратору нужно задать пароль (секрет REPORT_PASSWORD) и перезапустить обновление.";
+        $("lock").querySelector("h2").textContent = "Данных пока нет";
+        $("lock").querySelector(".sub").textContent = "Запустите в GitHub Actions workflow «Обновить отчёт» — после первого прогона здесь появятся цифры.";
         return;
       }
       if (!p.ok) throw new Error("HTTP " + p.status);
@@ -725,7 +1095,8 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     R.thr = R.thresholds || { unsub: 0.01, bounce: 0.05 };
     Object.keys(R.scenarios).forEach((s, i) => colorOf[s] = SLOTS[i % SLOTS.length]);
     const stamp = document.getElementById("stamp");
-    if (!R.rows.length) {
+    setupTabs();
+    if (!R.rows.length && !(R.campaigns && R.campaigns.rows.length)) {
       stamp.textContent = "Данных пока нет";
       document.getElementById("chains").innerHTML = `<p class="empty">Данные ещё не загружены. Запустите workflow «Обновить отчёт» в GitHub Actions — после первого прогона здесь появятся цифры.</p>`;
       return;
@@ -733,8 +1104,8 @@ body.locked .wrap > :not(header):not(#lock) { display: none; }
     const gen = R.generated_at ? new Date(R.generated_at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }) : "—";
     stamp.textContent = `Обновлено ${gen} МСК` + (R.source === "demo" ? " · демо-данные" : "");
     setupFilters();
-    render();
-    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderTrend, 150); });
+    setTab(state.tab);
+    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => state.tab === "mass" ? renderMass() : renderTrend(), 150); });
   }
 })();
 </script>

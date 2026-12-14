@@ -8,3 +8,6 @@ __pycache__/
 data/daily.json
 data/alerts.json
 data/conversion.json
+data/campaigns.json
+data/campaigns_demo.json
+data/campaigns_manual.json

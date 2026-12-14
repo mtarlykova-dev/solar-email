@@ -63,6 +63,14 @@ jobs:
           FETCH_DAYS: ${{ github.event.inputs.fetch_days }}
         run: python scripts/fetch_sendsay.py
 
+      - name: Массовые рассылки (выпуски без сценария)
+        if: env.HAS_SENDSAY == 'true'
+        continue-on-error: true   # если упадёт, триггерная часть отчёта всё равно опубликуется
+        env:
+          SENDSAY_LOGIN: ${{ secrets.SENDSAY_LOGIN }}
+          SENDSAY_APIKEY: ${{ secrets.SENDSAY_APIKEY }}
+        run: python scripts/fetch_campaigns.py
+
       - name: Проверка секрета AMO_TOKEN
         if: env.HAS_AMO != 'true'
         run: |
@@ -81,14 +89,14 @@ jobs:
           pip install -q requests
           python scripts/fetch_conversion.py
 
-      - name: Сборка страницы и алертов (данные шифруются паролем)
+      - name: Сборка страницы и алертов
+        # Отчёт открыт без пароля. Чтобы снова закрыть паролем, добавьте сюда
+        # REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }} в env — данные зашифруются.
         env:
-          REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
-          REQUIRE_ENCRYPTION: "1"
+          MANUAL_CAMPAIGNS: ${{ secrets.MANUAL_CAMPAIGNS }}
         run: |
           pip install -q cryptography
           python scripts/build.py
-          test ! -e _site/report.json   # открытые данные на сайт не публикуем
 
       - name: Сохранить данные в репозиторий
         run: |

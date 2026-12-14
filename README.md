@@ -1,6 +1,9 @@
-# Отчёт по триггерным рассылкам Solar Staff
+# Отчёт по email-рассылкам Solar Staff
 
-Дашборд по сценариям Sendsay: воронка по каждому письму цепочки, динамика по неделям, алерты и сравнение ru / en.
+Дашборд по Sendsay в стиле сайта Solar Staff, две вкладки:
+
+- **Триггерные** (`…/solar-email/`) — сценарии: воронка по каждому письму цепочки, динамика по неделям, алерты, влияние на возврат лидов;
+- **Массовые** (`…/solar-email/#mass`) — выпуски, отправленные не из сценария: KPI за период, столбец на рассылку, таблица всех рассылок, сравнение с триггерами.
 
 Каждый день в 06:47 МСК GitHub Actions забирает статистику из Sendsay API, сохраняет её в `data/daily.json` (коммитом — так в истории git видно, как менялись цифры) и публикует страницу на GitHub Pages.
 
@@ -80,19 +83,32 @@
 
 Расчёт — `scripts/fetch_conversion.py`, настройки — блок `conversion` в `config.json`. Нужен секрет `AMO_TOKEN` (тот же долгосрочный токен amoCRM, что в отчёте по срокам). В репозиторий попадают только сводные цифры и ID сделок (`data/conversion.json`). Адреса и имена не сохраняются и не выводятся в лог.
 
+## Массовые рассылки
+
+Их забирает `scripts/fetch_campaigns.py`: все выпуски Sendsay без сценария, одна строка на выпуск, открытия и клики за всё время (они копятся несколько дней, поэтому период перезапрашивается целиком при каждом обновлении). Файл `data/campaigns.json` в репозиторий не коммитится.
+
+Настройки — блок `campaigns` в `config.json`:
+
+- `start_date` — с какой даты брать выпуски (пусто — общий `start_date`);
+- `min_sent` — выпуски с меньшим числом получателей (тесты, отправки на себя) скрываются; на странице видно, сколько скрыто;
+- `exclude` — отдельные выпуски, которые не показываем: `{"dt": "2026-12-01 12:00", "subject": "начало темы"}` (время по Москве);
+- `thresholds` — когда отписки подсвечиваются красным.
+
+Рассылки из других сервисов можно добавить вручную секретом `MANUAL_CAMPAIGNS` — JSON-список:
+`[{"source": "amo", "dt": "2026-12-01 15:00", "subject": "Тема", "sent": 20, "delivered": 20, "u_opens": 4, "u_clicks": 2, "unsubs": 0}]`.
+
 ## Пароль
 
-Отчёт закрыт паролем. При сборке данные шифруются (PBKDF2-SHA256 → AES-256-GCM) паролем из секрета `REPORT_PASSWORD`, страница расшифровывает их в браузере. Открытый `report.json` на сайт не публикуется. Если секрета нет, сайт публикуется без данных.
+Сейчас отчёт открыт без пароля: данные лежат в `report.json` и видны всем, у кого есть ссылка. Чтобы снова закрыть паролем, добавьте в шаг «Сборка страницы и алертов» (`.github/workflows/report.yml`) строку `REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}` в `env` — данные зашифруются (PBKDF2-SHA256 → AES-256-GCM), страница попросит пароль.
 
-Цифры отчёта (`data/daily.json`, `data/conversion.json`, `data/alerts.json`) в репозиторий больше не сохраняются: каждый запуск собирает их заново из Sendsay и amoCRM. В репозитории остаётся только `data/conversion_status.json` — технический статус без цифр по цепочкам.
-
-Сменить пароль: обновить секрет `REPORT_PASSWORD` и перезапустить workflow. У тех, кто сохранил старый пароль, отчёт попросит ввести новый.
+Цифры отчёта (`data/daily.json`, `data/campaigns.json`, `data/conversion.json`, `data/alerts.json`) в репозиторий не сохраняются: каждый запуск собирает их заново из Sendsay и amoCRM.
 
 ## Как устроено
 
 ```
 config.json                  сценарии и пороги алертов
 scripts/fetch_sendsay.py     Sendsay API (stat.uni) → data/daily.json
+scripts/fetch_campaigns.py   массовые рассылки → data/campaigns.json
 scripts/import_csv.py        ручные выгрузки → data/daily.json
 scripts/build.py             алерты + сборка _site/ для Pages
 site/index.html              сама страница
@@ -105,6 +121,6 @@ data/alerts.json             алерты на дату последней сб�
 
 ```
 python scripts/demo_data.py
-python scripts/build.py --data data/demo.json
+python scripts/build.py --data data/demo.json --campaigns data/campaigns_demo.json
 python -m http.server -d _site 8000
 ```
